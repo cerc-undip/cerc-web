@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { fetchLmsMembersByDivision } from "@/lib/lms-db";
 import { SectionHeader } from "@/components/public/section-header";
 import { Pagination } from "@/components/public/pagination";
 import Link from "next/link";
@@ -91,7 +92,7 @@ export default async function DivisionsPage({
   const currentPage = Math.max(1, parseInt(page || "1", 10) || 1);
   const skip = (currentPage - 1) * ITEMS_PER_PAGE;
 
-  const [divisions, totalCount] = await Promise.all([
+  const [divisions, totalCount, lmsData] = await Promise.all([
     prisma.division.findMany({
       orderBy: [{ order: "asc" }, { title: "asc" }],
       include: {
@@ -101,6 +102,7 @@ export default async function DivisionsPage({
       take: ITEMS_PER_PAGE,
     }),
     prisma.division.count(),
+    fetchLmsMembersByDivision(),
   ]);
 
   return (
@@ -176,7 +178,8 @@ export default async function DivisionsPage({
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-muted/60 border border-border/60 px-3 py-1 text-xs font-mono text-muted-foreground">
                       <Users className="w-3.5 h-3.5" />
                       <span className="font-semibold text-foreground">
-                        {division._count.members}
+                        {lmsData?.countsBySlug[division.slug.toLowerCase()] ??
+                          division._count.members}
                       </span>
                       members
                     </span>

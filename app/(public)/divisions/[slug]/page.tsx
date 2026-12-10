@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { fetchLmsMembersList } from "@/lib/lms-db";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -22,20 +23,26 @@ export default async function DivisionDetailPage({
 }) {
   const { slug } = await params;
   
-  const division = await prisma.division.findUnique({
-    where: { slug },
-    include: {
-      projects: { orderBy: [{ order: 'asc' }, { createdAt: "desc" }], take: 3 },
-      members: { orderBy: [{ order: 'asc' }, { createdAt: "asc" }], take: 6 },
-      achievements: { orderBy: [{ order: 'asc' }, { createdAt: "desc" }], take: 3 },
-      techStacks: { orderBy: [{ order: 'asc' }, { name: 'asc' }] },
-      _count: { select: { projects: true, members: true, achievements: true, techStacks: true } }
-    },
-  });
+  const [division, lmsMembersRes] = await Promise.all([
+    prisma.division.findUnique({
+      where: { slug },
+      include: {
+        projects: { orderBy: [{ order: 'asc' }, { createdAt: "desc" }], take: 3 },
+        members: { orderBy: [{ order: 'asc' }, { createdAt: "asc" }], take: 6 },
+        achievements: { orderBy: [{ order: 'asc' }, { createdAt: "desc" }], take: 3 },
+        techStacks: { orderBy: [{ order: 'asc' }, { name: 'asc' }] },
+        _count: { select: { projects: true, members: true, achievements: true, techStacks: true } }
+      },
+    }),
+    fetchLmsMembersList({ divisionSlug: slug, page: 1, limit: 6 }),
+  ]);
 
   if (!division) {
     notFound();
   }
+
+  const displayMembers = lmsMembersRes ? lmsMembersRes.members : division.members;
+  const displayMembersCount = lmsMembersRes ? lmsMembersRes.totalCount : division._count.members;
 
   const Icon = iconMap[division.iconName] || FolderKanban;
 
@@ -67,7 +74,7 @@ export default async function DivisionDetailPage({
               </p>
               <div className="flex flex-wrap gap-4 mt-3 text-sm text-muted-foreground">
                 <span><strong className="text-foreground">{division._count.projects}</strong> projects</span>
-                <span><strong className="text-foreground">{division._count.members}</strong> members</span>
+                <span><strong className="text-foreground">{displayMembersCount}</strong> members</span>
                 <span><strong className="text-foreground">{division._count.achievements}</strong> achievements</span>
               </div>
             </div>
@@ -127,7 +134,7 @@ export default async function DivisionDetailPage({
           )}
           
           {/* Members Section */}
-          {division.members.length > 0 && (
+          {displayMembers.length > 0 && (
             <section>
               <div className="flex items-center justify-between mb-5">
                 <h2 className="text-lg font-semibold text-foreground">Team Members</h2>
@@ -138,14 +145,12 @@ export default async function DivisionDetailPage({
                 </Link>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                {division.members.map((member) => (
+                {displayMembers.map((member) => (
                   <MemberCard
                     key={member.id}
                     name={member.name}
                     role={member.role}
-                    imageUrl={member.imageUrl || "/placeholder-avatar.png"}
-                    github={member.github}
-                    linkedin={member.linkedin}
+                    imageUrl={member.imageUrl || ""}
                   />
                 ))}
               </div>
