@@ -40,8 +40,17 @@ export interface LmsMemberListItem {
   name: string;
   role: string;
   imageUrl: string;
+  githubUrl: string | null;
+  linkedinUrl: string | null;
   divisionSlug: string;
   divisionName: string;
+}
+
+function normalizeUrl(url: string | null): string | null {
+  const trimmed = url?.trim();
+  if (!trimmed) return null;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
 }
 
 /**
@@ -74,7 +83,7 @@ export async function fetchLmsMembersList({
     const rows = (
       targetDivisions
         ? await sql`
-            SELECT id, name, image, role::text AS role, division::text AS division
+            SELECT id, name, image, "githubUrl", "linkedinUrl", role::text AS role, division::text AS division
             FROM "user"
             WHERE status = 'VERIFIED'
               AND (banned IS NULL OR banned = false)
@@ -93,7 +102,7 @@ export async function fetchLmsMembersList({
             LIMIT ${limit} OFFSET ${offset}
           `
         : await sql`
-            SELECT id, name, image, role::text AS role, division::text AS division
+            SELECT id, name, image, "githubUrl", "linkedinUrl", role::text AS role, division::text AS division
             FROM "user"
             WHERE status = 'VERIFIED'
               AND (banned IS NULL OR banned = false)
@@ -115,6 +124,8 @@ export async function fetchLmsMembersList({
       id: string;
       name: string;
       image: string | null;
+      githubUrl: string | null;
+      linkedinUrl: string | null;
       role: string | null;
       division: string;
     }>;
@@ -150,6 +161,8 @@ export async function fetchLmsMembersList({
         name: row.name,
         role: row.role || "MEMBER",
         imageUrl: row.image || "",
+        githubUrl: normalizeUrl(row.githubUrl),
+        linkedinUrl: normalizeUrl(row.linkedinUrl),
         divisionSlug: slug,
         divisionName: SLUG_TO_DISPLAY_NAME[slug] || row.division,
       };
