@@ -72,8 +72,7 @@ export function LMSSection() {
                     {features.map((item, idx) => (
                         <div
                             key={idx}
-                            // FORCED DARK STYLES: bg-zinc-950 and border-white/10
-                            className={`relative overflow-hidden rounded-[2.5rem] border border-white/10 bg-zinc-950 group transition-all duration-500 ${item.gridClass}`}
+                            className={`relative overflow-hidden rounded-[2.5rem] border border-neutral-200 dark:border-white/10 bg-white dark:bg-zinc-950 shadow-sm dark:shadow-none group transition-all duration-500 ${item.gridClass}`}
                             style={{ '--glow': item.glowColor } as React.CSSProperties}
                         >
                             {/* === GRADIENT BACKGROUND (Behind Image) === */}
@@ -85,14 +84,14 @@ export function LMSSection() {
                             />
 
                             <div className="p-8 md:p-10 h-full flex flex-col relative z-20">
-                                {/* Aligned Header - Forced White and Zinc text colors */}
+                                {/* Aligned Header */}
                                 <div className="flex flex-col items-start gap-4">
-                                    <div className="p-3 bg-white/5 rounded-2xl border border-white/10 group-hover:scale-110 transition-transform duration-500 shadow-sm">
+                                    <div className="p-3 bg-neutral-100 dark:bg-white/5 rounded-2xl border border-neutral-200 dark:border-white/10 group-hover:scale-110 transition-transform duration-500 shadow-sm">
                                         {item.icon}
                                     </div>
                                     <div className="space-y-1">
-                                        <h3 className="text-2xl font-bold text-white tracking-tight">{item.title}</h3>
-                                        <p className="text-sm font-medium text-zinc-400 leading-relaxed max-w-[260px]">
+                                        <h3 className="text-2xl font-bold text-neutral-900 dark:text-white tracking-tight">{item.title}</h3>
+                                        <p className="text-sm font-medium text-neutral-500 dark:text-zinc-400 leading-relaxed max-w-[260px]">
                                             {item.desc}
                                         </p>
                                     </div>
@@ -100,7 +99,7 @@ export function LMSSection() {
                                     {item.points && (
                                         <div className="hidden md:flex flex-col gap-2 pt-4">
                                             {item.points.map(p => (
-                                                <div key={p} className="flex items-center gap-2 text-[10px] text-zinc-500 font-bold uppercase tracking-wider">
+                                                <div key={p} className="flex items-center gap-2 text-[10px] text-neutral-500 dark:text-zinc-500 font-bold uppercase tracking-wider">
                                                     <CheckCircle2 size={12} className="text-primary/50" />
                                                     {p}
                                                 </div>
@@ -111,16 +110,16 @@ export function LMSSection() {
 
                                 {/* 3D Image Area: Perspective & Aligned bottom */}
                                 <div className="absolute -bottom-6 left-0 right-0 h-[45%] md:h-[50%] w-full translate-y-8 group-hover:translate-y-2 transition-transform duration-700 ease-out z-10">
-                                    <div className="relative w-[90%] mx-auto h-full rounded-t-3xl overflow-hidden border border-white/10 border-b-0 shadow-2xl bg-black/40 [transform:perspective(1200px)_rotateX(8deg)] group-hover:[transform:perspective(1200px)_rotateX(2deg)] transition-all duration-700">
+                                    <div className="relative w-[90%] mx-auto h-full rounded-t-3xl overflow-hidden border border-neutral-200 dark:border-white/10 border-b-0 shadow-2xl bg-neutral-100/80 dark:bg-black/40 [transform:perspective(1200px)_rotateX(8deg)] group-hover:[transform:perspective(1200px)_rotateX(2deg)] transition-all duration-700">
                                         <Image
                                             src={item.image}
                                             alt={item.title}
                                             fill
-                                            className="object-cover object-top opacity-70 group-hover:opacity-100 transition-opacity duration-700"
+                                            className="object-cover object-top opacity-85 dark:opacity-70 group-hover:opacity-100 transition-opacity duration-700"
                                             onError={(e) => (e.currentTarget.style.display = 'none')}
                                         />
-                                        {/* Masking gradient internal to blend with dark card base */}
-                                        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-transparent z-10" />
+                                        {/* Masking gradient internal to blend with card base */}
+                                        <div className="absolute inset-0 bg-gradient-to-t from-white dark:from-zinc-950 via-transparent to-transparent z-10" />
                                     </div>
                                 </div>
                             </div>
