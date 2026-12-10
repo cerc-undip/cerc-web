@@ -47,9 +47,9 @@ export function Navbar() {
 		<>
 			<header
 				className={cn(
-					"sticky top-0 z-50 mx-auto w-full container border-b border-transparent md:rounded-2xl md:border md:transition-all md:ease-out px-4 py-2",
+					"sticky top-0 z-50 mx-auto w-full container border border-transparent md:rounded-full md:transition-all md:duration-300 md:ease-out px-4 py-2",
 					{
-						"bg-background/80 supports-backdrop-filter:bg-background/50 border-border backdrop-blur-lg md:top-4 md:max-w-6xl md:shadow-sm":
+						"top-2 md:top-4 max-w-[calc(100%-1.5rem)] md:max-w-6xl rounded-full bg-gradient-to-b from-white/75 to-white/45 dark:from-neutral-900/65 dark:to-neutral-950/45 backdrop-blur-2xl backdrop-saturate-150 border-white/60 dark:border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.8),inset_0_-1px_1px_rgba(0,0,0,0.05)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.22),inset_0_-1px_1px_rgba(255,255,255,0.05)]":
 							scrolled,
 						"border-transparent": isOpen,
 					}
