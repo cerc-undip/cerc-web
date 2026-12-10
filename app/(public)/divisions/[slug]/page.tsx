@@ -151,6 +151,8 @@ export default async function DivisionDetailPage({
                     name={member.name}
                     role={member.role}
                     imageUrl={member.imageUrl || ""}
+                    github={"githubUrl" in member ? member.githubUrl : member.github}
+                    linkedin={"linkedinUrl" in member ? member.linkedinUrl : member.linkedin}
                   />
                 ))}
               </div>

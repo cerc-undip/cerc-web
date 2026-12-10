@@ -42,6 +42,8 @@ async function MembersContent({ divisionFilter, page }: { divisionFilter?: strin
               name={member.name}
               role={member.role}
               imageUrl={member.imageUrl}
+              github={member.githubUrl}
+              linkedin={member.linkedinUrl}
               divisionName={member.divisionName}
             />
           ))}
