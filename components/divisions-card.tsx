@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Github, Linkedin, ExternalLink, Calendar, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { SafeAvatar } from "@/components/ui/safe-avatar";
 
 // --- Types ---
 interface ProjectCardProps {
@@ -138,6 +139,43 @@ export function ProjectCard({
 }
 
 
+const memberDivisionTheme: Record<
+  string,
+  { avatar: string; badge: string; hoverBorder: string }
+> = {
+  software: {
+    avatar: "bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30",
+    badge: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25",
+    hoverBorder: "hover:border-blue-500/40",
+  },
+  embedded: {
+    avatar: "bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/30",
+    badge: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/25",
+    hoverBorder: "hover:border-orange-500/40",
+  },
+  multimedia: {
+    avatar: "bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30",
+    badge: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25",
+    hoverBorder: "hover:border-purple-500/40",
+  },
+  network: {
+    avatar: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
+    badge: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25",
+    hoverBorder: "hover:border-emerald-500/40",
+  },
+  networking: {
+    avatar: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
+    badge: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25",
+    hoverBorder: "hover:border-emerald-500/40",
+  },
+};
+
+const defaultMemberTheme = {
+  avatar: "bg-muted text-muted-foreground border-border",
+  badge: "text-muted-foreground border-border/50",
+  hoverBorder: "hover:border-primary/20",
+};
+
 // --- 2. MEMBER CARD ---
 export function MemberCard({
   name,
@@ -148,25 +186,30 @@ export function MemberCard({
   divisionName,
   actionSlot,
 }: MemberCardProps) {
+  const divKey = divisionName?.toLowerCase().trim() || "";
+  const theme =
+    Object.entries(memberDivisionTheme).find(([k]) => divKey.includes(k))?.[1] ||
+    defaultMemberTheme;
+
   return (
-    <div className="group relative flex flex-col items-center bg-card border border-border rounded-2xl p-5 pt-6 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 hover:border-primary/20 h-full">
+    <div className={`group relative flex flex-col items-center bg-card border border-border rounded-2xl p-5 pt-6 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 ${theme.hoverBorder} h-full overflow-hidden`}>
 
       {/* Avatar */}
-      <div className="relative mb-3">
-        <div className="relative h-16 w-16 rounded-full overflow-hidden border-2 border-border shadow-sm group-hover:scale-105 transition-transform duration-300">
-          <Image src={imageUrl} alt={name} fill className="object-cover" />
-        </div>
+      <div className="relative mb-3 group-hover:scale-105 transition-transform duration-300">
+        <SafeAvatar name={name} imageUrl={imageUrl} className={`h-16 w-16 ${theme.avatar}`} />
       </div>
 
       {/* Name & Role */}
-      <div className="text-center space-y-0.5 mb-2 flex-1">
-        <h3 className="text-sm font-semibold text-foreground leading-tight truncate max-w-full">{name}</h3>
-        <p className="text-xs text-muted-foreground truncate max-w-full">{role}</p>
+      <div className="w-full min-w-0 text-center space-y-1 mb-2.5 flex-1">
+        <h3 className="text-sm font-semibold text-foreground leading-snug line-clamp-2 break-words">
+          {name}
+        </h3>
+        <p className="text-xs text-muted-foreground truncate w-full">{role}</p>
       </div>
       
       {/* Division Badge - Below name */}
       {divisionName && (
-        <Badge variant="outline" className="text-[9px] uppercase font-medium text-muted-foreground border-border/50 px-2 py-0.5 mb-3 font-mono">
+        <Badge variant="outline" className={`text-[9px] uppercase font-semibold px-2.5 py-0.5 mb-3 font-mono ${theme.badge}`}>
           {divisionName}
         </Badge>
       )}
