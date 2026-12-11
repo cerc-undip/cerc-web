@@ -3,10 +3,11 @@
 import * as React from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { toggleThemeWithTransition } from "@/lib/theme-transition";
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 
 export function SidebarThemeToggle() {
-  const { setTheme, theme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
   // State untuk menghindari hydration mismatch
   const [mounted, setMounted] = React.useState(false);
 
@@ -25,12 +26,12 @@ export function SidebarThemeToggle() {
     );
   }
 
-  const isDark = theme === "dark";
+  const isDark = resolvedTheme === "dark";
 
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        onClick={() => setTheme(isDark ? "light" : "dark")}
+        onClick={() => toggleThemeWithTransition(resolvedTheme, setTheme)}
         tooltip="Toggle Theme"
       >
         {isDark ? <Moon /> : <Sun />}

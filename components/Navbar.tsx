@@ -6,6 +6,7 @@ import { useScroll } from "@/components/ui/use-scroll";
 import { Menu, X, Sun, Moon } from "lucide-react";
 import StaggeredMenu, { StaggeredMenuHandle } from "./StaggeredMenu";
 import { useTheme } from "next-themes";
+import { toggleThemeWithTransition } from "@/lib/theme-transition";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -13,7 +14,7 @@ export function Navbar() {
 	const scrolled = useScroll(10);
 	const menuRef = useRef<StaggeredMenuHandle>(null);
 	const [isOpen, setIsOpen] = useState(false);
-	const { setTheme, theme } = useTheme();
+	const { setTheme, resolvedTheme } = useTheme();
 
 	const menuItems = useMemo(() => [
 		{ label: "Home", ariaLabel: "Home", link: "/" },
@@ -35,8 +36,8 @@ export function Navbar() {
 	}, []);
 
 	const handleThemeToggle = useCallback(() => {
-		setTheme(theme === "dark" ? "light" : "dark");
-	}, [theme, setTheme]);
+		toggleThemeWithTransition(resolvedTheme, setTheme);
+	}, [resolvedTheme, setTheme]);
 
 	const handleMenuOpen = useCallback(() => setIsOpen(true), []);
 	const handleMenuClose = useCallback(() => setIsOpen(false), []);
