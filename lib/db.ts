@@ -5,9 +5,14 @@ const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
 function getDatasourceUrl() {
   const url = process.env.DATABASE_URL;
   if (!url) return undefined;
-  return url.includes('connect_timeout=')
-    ? url
-    : `${url}${url.includes('?') ? '&' : '?'}connect_timeout=15`;
+  let updated = url;
+  if (!updated.includes('connect_timeout=')) {
+    updated += `${updated.includes('?') ? '&' : '?'}connect_timeout=15`;
+  }
+  if (!updated.includes('pool_timeout=')) {
+    updated += `${updated.includes('?') ? '&' : '?'}pool_timeout=25`;
+  }
+  return updated;
 }
 
 export const prisma = globalForPrisma.prisma || new PrismaClient({
