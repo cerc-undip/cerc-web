@@ -6,12 +6,10 @@ export const revalidate = 60;
 
 export default async function Page() {
   let divisions: Awaited<ReturnType<typeof fetchDivisions>> = [];
-  let members: Awaited<ReturnType<typeof fetchMembers>> = [];
 
   try {
-    const [fetchedDivisions, fetchedMembers, lmsData] = await Promise.all([
+    const [fetchedDivisions, lmsData] = await Promise.all([
       fetchDivisions(),
-      fetchMembers(),
       fetchLmsMembersByDivision(),
     ]);
 
@@ -32,12 +30,11 @@ export default async function Page() {
         },
       };
     });
-    members = fetchedMembers;
   } catch (error) {
     console.error("Failed to fetch landing page data:", error);
   }
 
-  return <LandingPage divisions={divisions} members={members} />;
+  return <LandingPage divisions={divisions} />;
 }
 
 async function fetchDivisions() {
@@ -65,19 +62,6 @@ async function fetchDivisions() {
         },
       },
       _count: { select: { projects: true, members: true } },
-    },
-  });
-}
-
-async function fetchMembers() {
-  return prisma.member.findMany({
-    take: 4,
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      name: true,
-      role: true,
-      imageUrl: true,
     },
   });
 }
