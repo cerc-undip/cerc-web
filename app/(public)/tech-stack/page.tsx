@@ -1,11 +1,7 @@
 import { prisma } from "@/lib/db";
 import Image from "next/image";
-import { Code, Cpu, Network, Clapperboard, FolderKanban } from "lucide-react";
+import { DivisionLogo } from "@/components/division-icons";
 import { SectionHeader } from "@/components/public/section-header";
-
-const iconMap: Record<string, React.ElementType> = {
-    AppWindow: Code, Network: Network, Cpu: Cpu, Clapperboard: Clapperboard, FolderKanban: FolderKanban
-};
 
 export const dynamic = "force-dynamic";
 
@@ -29,14 +25,17 @@ export default async function TechStackPage() {
 
       <div className="space-y-6">
         {divisions.map((div) => {
-          const Icon = iconMap[div.iconName] || FolderKanban;
           if (div.techStacks.length === 0) return null;
 
           return (
             <div key={div.id} className="bg-card border border-border rounded-2xl p-5 md:p-6">
               <div className="flex items-center gap-3 mb-5">
                 <div className="p-2.5 rounded-xl bg-background border border-border">
-                  <Icon className="w-5 h-5 text-primary" />
+                  <DivisionLogo
+                    slug={div.slug}
+                    iconName={div.iconName}
+                    className="w-5 h-5 text-primary"
+                  />
                 </div>
                 <h2 className="text-xl md:text-2xl font-bold text-foreground">
                   {div.title}

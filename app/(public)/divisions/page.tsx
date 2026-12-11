@@ -5,28 +5,16 @@ import { Pagination } from "@/components/public/pagination";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
-  AppWindow,
-  Network,
-  Cpu,
-  Clapperboard,
   FolderKanban,
   ArrowUpRight,
   Users,
   Trophy,
-  LucideIcon,
 } from "lucide-react";
+import { DivisionLogo } from "@/components/division-icons";
 
 export const revalidate = 60;
 
 const ITEMS_PER_PAGE = 12;
-
-const iconMap: Record<string, LucideIcon> = {
-  AppWindow,
-  Network,
-  Cpu,
-  Clapperboard,
-  FolderKanban,
-};
 
 const divisionAccentMap: Record<
   string,
@@ -122,7 +110,6 @@ export default async function DivisionsPage({
           {/* Divisions Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
             {divisions.map((division) => {
-              const Icon = iconMap[division.iconName] || FolderKanban;
               const accent =
                 divisionAccentMap[division.slug.toLowerCase()] || defaultAccent;
 
@@ -144,7 +131,11 @@ export default async function DivisionsPage({
                       <div
                         className={`w-12 h-12 md:w-14 md:h-14 rounded-2xl ${accent.iconBg} flex items-center justify-center group-hover:scale-105 transition-transform duration-300`}
                       >
-                        <Icon className={`w-6 h-6 md:w-7 md:h-7 ${accent.iconText}`} />
+                        <DivisionLogo
+                          slug={division.slug}
+                          iconName={division.iconName}
+                          className={`w-6 h-6 md:w-7 md:h-7 ${accent.iconText}`}
+                        />
                       </div>
 
                       <div className="w-9 h-9 rounded-full border border-border bg-background/70 flex items-center justify-center text-muted-foreground group-hover:text-foreground group-hover:border-foreground/20 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all">

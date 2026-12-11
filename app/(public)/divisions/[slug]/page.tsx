@@ -4,17 +4,13 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { 
-  AppWindow, Network, Cpu, Clapperboard, FolderKanban, 
-  ArrowLeft, ArrowRight
+  FolderKanban, ArrowLeft, ArrowRight
 } from "lucide-react";
+import { DivisionLogo } from "@/components/division-icons";
 import { Button } from "@/components/ui/button";
 import { ProjectCard, MemberCard, AchievementCard } from "@/components/divisions-card";
 
 export const revalidate = 60;
-
-const iconMap: Record<string, React.ElementType> = {
-  AppWindow, Network, Cpu, Clapperboard, FolderKanban
-};
 
 export default async function DivisionDetailPage({ 
   params 
@@ -44,8 +40,6 @@ export default async function DivisionDetailPage({
   const displayMembers = lmsMembersRes ? lmsMembersRes.members : division.members;
   const displayMembersCount = lmsMembersRes ? lmsMembersRes.totalCount : division._count.members;
 
-  const Icon = iconMap[division.iconName] || FolderKanban;
-
   return (
     <div className="container mx-auto px-4 md:px-6 lg:px-8 py-6 md:py-10 lg:py-12 animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-8">
       
@@ -65,7 +59,11 @@ export default async function DivisionDetailPage({
         <div className="bg-muted/30 border-b border-border p-6 md:p-8">
           <div className="flex items-start gap-4 md:gap-6">
             <div className="w-14 h-14 md:w-16 md:h-16 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-              <Icon className="w-7 h-7 md:w-8 md:h-8 text-primary" />
+              <DivisionLogo
+                slug={division.slug}
+                iconName={division.iconName}
+                className="w-7 h-7 md:w-8 md:h-8 text-primary"
+              />
             </div>
             <div className="flex-1 min-w-0">
               <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2">{division.title}</h1>
