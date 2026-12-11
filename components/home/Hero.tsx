@@ -3,25 +3,30 @@
 import React, { useRef, useLayoutEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
-    AppWindow,
-    Cpu,
-    Network,
-    Clapperboard,
     ArrowUpRight,
     FolderKanban,
     LucideIcon,
 } from "lucide-react";
+import {
+    SoftwareLogo,
+    EmbeddedLogo,
+    NetworkingLogo,
+    MultimediaLogo,
+    type DivisionIconProps,
+} from "@/components/division-icons";
 import { gsap } from "gsap";
 import Image from "next/image";
 import Link from "next/link";
 
+type DivisionIconComponent = React.ComponentType<DivisionIconProps> | LucideIcon;
+
 // Icon and color map for divisions
-const divisionConfig: Record<string, { icon: LucideIcon; bgColor: string; textColor: string; borderColor: string }> = {
-    software: { icon: AppWindow, bgColor: "bg-blue-500/15 dark:bg-blue-500/20", textColor: "text-blue-600 dark:text-blue-400", borderColor: "hover:border-blue-500/50" },
-    networking: { icon: Network, bgColor: "bg-green-500/15 dark:bg-green-500/20", textColor: "text-green-600 dark:text-green-400", borderColor: "hover:border-green-500/50" },
-    network: { icon: Network, bgColor: "bg-green-500/15 dark:bg-green-500/20", textColor: "text-green-600 dark:text-green-400", borderColor: "hover:border-green-500/50" },
-    multimedia: { icon: Clapperboard, bgColor: "bg-pink-500/15 dark:bg-pink-500/20", textColor: "text-pink-600 dark:text-pink-400", borderColor: "hover:border-pink-500/50" },
-    embedded: { icon: Cpu, bgColor: "bg-orange-500/15 dark:bg-orange-500/20", textColor: "text-orange-600 dark:text-orange-400", borderColor: "hover:border-orange-500/50" },
+const divisionConfig: Record<string, { icon: DivisionIconComponent; bgColor: string; textColor: string; borderColor: string }> = {
+    software: { icon: SoftwareLogo, bgColor: "bg-blue-500/15 dark:bg-blue-500/20", textColor: "text-blue-600 dark:text-blue-400", borderColor: "hover:border-blue-500/50" },
+    networking: { icon: NetworkingLogo, bgColor: "bg-green-500/15 dark:bg-green-500/20", textColor: "text-green-600 dark:text-green-400", borderColor: "hover:border-green-500/50" },
+    network: { icon: NetworkingLogo, bgColor: "bg-green-500/15 dark:bg-green-500/20", textColor: "text-green-600 dark:text-green-400", borderColor: "hover:border-green-500/50" },
+    multimedia: { icon: MultimediaLogo, bgColor: "bg-pink-500/15 dark:bg-pink-500/20", textColor: "text-pink-600 dark:text-pink-400", borderColor: "hover:border-pink-500/50" },
+    embedded: { icon: EmbeddedLogo, bgColor: "bg-orange-500/15 dark:bg-orange-500/20", textColor: "text-orange-600 dark:text-orange-400", borderColor: "hover:border-orange-500/50" },
 };
 
 const defaultConfig = { icon: FolderKanban, bgColor: "bg-slate-500/15 dark:bg-slate-500/20", textColor: "text-slate-600 dark:text-slate-400", borderColor: "hover:border-slate-500/50" };
@@ -186,10 +191,17 @@ export function Hero({ divisions = [] }: HeroProps) {
                                     className="animate-hero bg-white dark:bg-white/[0.03] rounded-[2.5rem] p-8 md:p-10 border border-neutral-200/80 dark:border-white/10 flex flex-col justify-between min-h-[480px] lg:min-h-[560px] group hover:bg-neutral-50 dark:hover:bg-white/[0.06] shadow-sm dark:shadow-none transition-all duration-500"
                                 >
                                     <div>
-                                        <div className={`p-4 ${config.bgColor} rounded-2xl ${config.textColor} w-fit mb-6 group-hover:scale-110 transition-transform`}>
-                                            <Icon size={32} />
-                                        </div>
-                                        <h3 className="text-3xl font-bold text-neutral-900 dark:text-white leading-tight">{division.title}</h3>
+                                        <Link href={`/divisions/${division.slug}`} className="group/title block">
+                                            <div className={`p-4 ${config.bgColor} rounded-2xl ${config.textColor} w-fit mb-6 group-hover:scale-110 transition-transform`}>
+                                                <Icon size={32} />
+                                            </div>
+                                            <div className="flex items-center justify-between gap-2">
+                                                <h3 className="text-3xl font-bold text-neutral-900 dark:text-white leading-tight group-hover/title:underline underline-offset-4">
+                                                    {division.title}
+                                                </h3>
+                                                <ArrowUpRight size={18} className="text-neutral-400 dark:text-white/30 opacity-0 group-hover/title:opacity-100 group-hover/title:translate-x-0.5 group-hover/title:-translate-y-0.5 transition-all shrink-0" />
+                                            </div>
+                                        </Link>
 
                                         <div className="mt-8">
                                             <p className="text-[10px] font-bold text-neutral-400 dark:text-white/30 uppercase tracking-widest mb-4">Latest Projects</p>
@@ -198,7 +210,7 @@ export function Hero({ divisions = [] }: HeroProps) {
                                                     division.projects.map((project) => (
                                                         <Link
                                                             key={project.id}
-                                                            href="/projects"
+                                                            href={`/projects?division=${division.slug}`}
                                                             className={`flex items-center justify-between p-3 rounded-xl bg-neutral-100/80 dark:bg-white/5 border border-neutral-200/60 dark:border-white/5 hover:bg-neutral-200/70 dark:hover:bg-white/10 ${config.borderColor} transition-all group/item`}
                                                         >
                                                             <span className="text-sm text-neutral-600 dark:text-white/60 group-hover/item:text-neutral-900 dark:group-hover/item:text-white transition-colors truncate mr-2">{project.title}</span>
@@ -212,17 +224,17 @@ export function Hero({ divisions = [] }: HeroProps) {
                                         </div>
                                     </div>
 
-                                    <div className="mt-8 pt-6 border-t border-neutral-200 dark:border-white/5 space-y-3">
+                                    <Link
+                                        href={`/members?division=${division.slug}`}
+                                        className="mt-8 pt-6 border-t border-neutral-200 dark:border-white/5 space-y-3 block group/members"
+                                    >
                                         <div className="flex items-center justify-between">
-                                            <p className="text-[10px] font-bold text-neutral-400 dark:text-white/30 uppercase tracking-widest">Members</p>
+                                            <p className="text-[10px] font-bold text-neutral-400 dark:text-white/30 uppercase tracking-widest group-hover/members:text-neutral-700 dark:group-hover/members:text-white/70 transition-colors">Members</p>
                                             <span className={`text-[10px] font-bold ${config.textColor} uppercase tracking-widest`}>
                                                 {division._count.members} total
                                             </span>
                                         </div>
-                                        <Link
-                                            href="/members"
-                                            className="flex items-center gap-1"
-                                        >
+                                        <div className="flex items-center gap-1">
                                             {division.members.length > 0 ? (
                                                 <div className="flex -space-x-2">
                                                     {division.members.slice(0, 4).map((member, i) => (
@@ -243,8 +255,8 @@ export function Hero({ divisions = [] }: HeroProps) {
                                             ) : (
                                                 <p className="text-sm text-neutral-400 dark:text-white/30 italic">No members yet</p>
                                             )}
-                                        </Link>
-                                    </div>
+                                        </div>
+                                    </Link>
                                 </div>
                             );
                         })
